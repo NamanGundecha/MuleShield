@@ -1,0 +1,100 @@
+{
+  "description": "One ReqPay-style payment event. Unknown fields (e.g. M1's labels) are ignored on purpose:\nlabels must never enter the graph, or the model would train on leaked answers.",
+  "properties": {
+    "txn_id": {
+      "description": "Globally unique transaction id",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Txn Id",
+      "type": "string"
+    },
+    "sender": {
+      "description": "Sender account id",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Sender",
+      "type": "string"
+    },
+    "receiver": {
+      "description": "Receiver account id",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Receiver",
+      "type": "string"
+    },
+    "amount": {
+      "description": "Amount in INR (rounded to 2 decimals)",
+      "exclusiveMaximum": 1000000000000.0,
+      "exclusiveMinimum": 0,
+      "title": "Amount",
+      "type": "number"
+    },
+    "device_id": {
+      "description": "Device the sender used",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Device Id",
+      "type": "string"
+    },
+    "ip": {
+      "description": "IPv4 or IPv6 address of the sender session",
+      "title": "Ip",
+      "type": "string"
+    },
+    "geo": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "City/region string, or \"lat,lon\". A {\"lat\":..,\"lon\":..} object is also accepted.",
+      "title": "Geo"
+    },
+    "timestamp": {
+      "description": "Epoch milliseconds. Epoch seconds, ISO-8601 strings and datetimes are converted.",
+      "title": "Timestamp",
+      "type": "integer"
+    },
+    "sender_upi": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sender Upi"
+    },
+    "receiver_upi": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Receiver Upi"
+    }
+  },
+  "required": [
+    "txn_id",
+    "sender",
+    "receiver",
+    "amount",
+    "device_id",
+    "ip",
+    "timestamp"
+  ],
+  "title": "TxnEvent",
+  "type": "object"
+}

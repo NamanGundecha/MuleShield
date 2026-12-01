@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "SubgraphEdge": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "TRANSACTED",
+            "LOGGED_IN",
+            "HAS_UPI"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": true,
+          "title": "Props",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "target",
+        "type"
+      ],
+      "title": "SubgraphEdge",
+      "type": "object"
+    },
+    "SubgraphMeta": {
+      "properties": {
+        "node_count": {
+          "title": "Node Count",
+          "type": "integer"
+        },
+        "edge_count": {
+          "title": "Edge Count",
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "True if max_nodes was hit",
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "capped_nodes": {
+          "description": "Nodes whose edge list hit max_edges_per_node (approximate)",
+          "title": "Capped Nodes",
+          "type": "integer"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "number"
+        },
+        "backend": {
+          "title": "Backend",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_count",
+        "edge_count",
+        "truncated",
+        "capped_nodes",
+        "latency_ms",
+        "backend"
+      ],
+      "title": "SubgraphMeta",
+      "type": "object"
+    },
+    "SubgraphNode": {
+      "properties": {
+        "id": {
+          "description": "Unique node id, e.g. \"A:acc_1\", \"D:dev_9\", \"I:10.0.0.1\", \"U:a@upi\"",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "Account",
+            "Device",
+            "IP",
+            "UPI"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "key": {
+          "description": "Natural key without the prefix",
+          "title": "Key",
+          "type": "string"
+        },
+        "hop": {
+          "description": "Shortest distance from a seed account (seeds = 0)",
+          "title": "Hop",
+          "type": "integer"
+        },
+        "known": {
+          "description": "False if the account has never been seen (cold start)",
+          "title": "Known",
+          "type": "boolean"
+        },
+        "props": {
+          "additionalProperties": true,
+          "title": "Props",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "key",
+        "hop",
+        "known"
+      ],
+      "title": "SubgraphNode",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "sender": {
+      "title": "Sender",
+      "type": "string"
+    },
+    "receiver": {
+      "title": "Receiver",
+      "type": "string"
+    },
+    "hops": {
+      "title": "Hops",
+      "type": "integer"
+    },
+    "window_minutes": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Window Minutes"
+    },
+    "watermark_ms": {
+      "description": "Newest event timestamp ingested so far",
+      "title": "Watermark Ms",
+      "type": "integer"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/SubgraphNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/SubgraphEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "meta": {
+      "$ref": "#/$defs/SubgraphMeta"
+    }
+  },
+  "required": [
+    "sender",
+    "receiver",
+    "hops",
+    "watermark_ms",
+    "nodes",
+    "edges",
+    "meta"
+  ],
+  "title": "SubgraphResponse",
+  "type": "object"
+}

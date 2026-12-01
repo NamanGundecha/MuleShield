@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: muleshield
+    runtime: docker
+    plan: free
+    healthCheckPath: /health

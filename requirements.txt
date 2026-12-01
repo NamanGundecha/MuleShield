@@ -1,0 +1,13 @@
+networkx
+fastapi
+uvicorn
+httpx
+pytest
+scikit-learn
+joblib
+numpy
+pydantic>=2
+jsonschema
+# Optional, only for the real Kafka/Neo4j graph service (MULESHIELD_M2=neo4j, docker compose):
+# neo4j>=5.20,<6
+# confluent-kafka

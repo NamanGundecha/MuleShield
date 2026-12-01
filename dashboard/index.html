@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MuleShield</title>
+  <meta name="description" content="Graph-based detection of money-mule accounts in UPI payments (simulated demo).">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213D'/%3E%3Cpath d='M9 11l7 5-7 6M23 11l-7 5 7 6' stroke='%23fff' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23C93A33'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="locked">
+
+  <!-- ================= cover page + sign-in ================= -->
+  <section id="gate" class="gate" aria-label="Sign in">
+    <svg id="gate-topo" class="topo" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <canvas id="gate-net" aria-hidden="true"></canvas>
+    <div class="gate-inner">
+      <div class="gate-copy">
+        <div class="brand light">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 11l7 5-7 6M23 11l-7 5 7 6"/><circle cx="16" cy="16" r="3"/></svg>
+          <span class="name">MuleShield</span>
+        </div>
+        <h1>Follow the money before it disappears.</h1>
+        <p class="sub">Mule accounts collect stolen money and pass it on within minutes. MuleShield draws every UPI payment as a network, spots the accounts that behave like mules, and shows an analyst exactly why.</p>
+        <ul class="proofs">
+          <li><b>Four graph detectors</b> catch many senders paying one account, one account paying many, shared devices and IPs, circular payments, and dormant accounts that suddenly wake up.</li>
+          <li><b>A learned model</b> reads the same signals, so patterns the rules miss still get flagged.</li>
+          <li><b>Every score has reasons</b> in plain words, and every decision lands in a case an analyst can review.</li>
+        </ul>
+        <button type="button" class="linkish" id="gate-how">How does it decide?</button>
+      </div>
+
+      <form id="gate-form" class="gate-card" autocomplete="off">
+        <h2>Analyst sign-in</h2>
+        <p class="hint">Demo workspace with synthetic data. No real payments or accounts.</p>
+        <label>Analyst ID
+          <input id="gate-user" name="user" value="" placeholder="analyst" required autocapitalize="off" spellcheck="false">
+        </label>
+        <label>Access code
+          <input id="gate-pass" name="pass" type="password" placeholder="Enter access code" required>
+        </label>
+        <div id="gate-err" class="gate-err" role="alert" hidden></div>
+        <button class="btn primary wide" type="submit">Open console</button>
+        <p class="demo-hint">Demo access: <code>analyst</code> and <code>muleshield</code>. This screen is a demo gate and does not protect real data.</p>
+      </form>
+    </div>
+    <p class="gate-foot">Built for a national hackathon. All blocks and account holds are simulated.</p>
+  </section>
+
+  <!-- ================= console ================= -->
+  <div id="app" class="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 11l7 5-7 6M23 11l-7 5 7 6"/><circle cx="16" cy="16" r="3"/></svg>
+        <span class="name">MuleShield</span>
+        <span class="sim" title="Everything on this screen is simulated">Synthetic data, nothing is real</span>
+      </div>
+      <div class="controls">
+        <label class="dataset" title="Which synthetic payment file to load">Data
+          <select id="dataset" aria-label="Dataset"></select>
+        </label>
+        <button id="btn-demo" class="btn primary" title="Score every payment in the selected dataset">Load data</button>
+        <button id="btn-stream" class="btn" title="Replay the dataset in slices, like a live feed">Stream</button>
+        <label class="switch" title="Re-read the numbers every few seconds"><input type="checkbox" id="auto"><span class="track"></span>Auto-refresh</label>
+        <span id="auto-time" class="auto-time" aria-live="polite"></span>
+        <details class="menu" id="export-menu">
+          <summary class="btn">Export</summary>
+          <div class="menu-body">
+            <a href="/export/cases.csv" download>All cases (CSV)</a>
+            <a href="/export/transactions.csv?min_score=41" download>Flagged payments (CSV)</a>
+            <a href="/export/transactions.csv" download>Every payment (CSV)</a>
+          </div>
+        </details>
+        <button id="btn-reset" class="btn" title="Delete all payments, cases and holds">Reset</button>
+        <button id="btn-help" class="btn icon ghost" aria-label="How it works and shortcuts" title="How it works (?)">?</button>
+        <button id="btn-out" class="btn ghost" title="Sign out">analyst &middot; Sign out</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <section id="stats" class="stats" aria-label="Summary"></section>
+    <section id="feed" class="feed" aria-label="Latest flagged payments" hidden>
+      <span class="feed-title"><i class="live"></i>Latest flagged</span>
+      <div id="feed-items" class="feed-items"></div>
+    </section>
+
+    <main class="shell">
+      <aside class="rail" aria-label="Cases">
+        <div class="panel-head">
+          <h2>Cases</h2>
+          <span class="hint">Linked accounts caught together</span>
+          <div class="chips-row" id="case-filter" role="group" aria-label="Filter cases">
+            <button class="fchip on" data-f="all">All</button>
+            <button class="fchip" data-f="high">High risk</button>
+            <button class="fchip" data-f="medium">Suspicious</button>
+            <label class="closed"><input type="checkbox" id="show-closed"> Closed</label>
+          </div>
+        </div>
+        <div id="cases" class="case-list"></div>
+      </aside>
+
+      <section class="stage" aria-label="Views">
+        <div class="stage-bar">
+          <div class="tabs" role="tablist">
+            <button role="tab" id="tab-graph" aria-selected="true" class="tab on" data-tab="graph">Network</button>
+            <button role="tab" id="tab-map" aria-selected="false" class="tab" data-tab="map">Map</button>
+            <button role="tab" id="tab-pay" aria-selected="false" class="tab" data-tab="pay">Payments</button>
+            <button role="tab" id="tab-acc" aria-selected="false" class="tab" data-tab="acc">Accounts</button>
+            <button role="tab" id="tab-act" aria-selected="false" class="tab" data-tab="act">Activity</button>
+            <button role="tab" id="tab-audit" aria-selected="false" class="tab" data-tab="audit">Audit log</button>
+          </div>
+          <form id="search" class="search" role="search">
+            <input id="search-input" list="acc-list" placeholder="Find an account  ( / )" aria-label="Account to show in the network" autocomplete="off">
+            <datalist id="acc-list"></datalist>
+            <button class="btn" type="submit">Show</button>
+          </form>
+          <h2 id="graph-title" class="stage-title">Network</h2>
+        </div>
+
+        <!-- Network -->
+        <div id="view-graph" class="view">
+          <div id="mapbg" class="mapbg" aria-hidden="true"></div>
+          <div id="cy" aria-label="Network of accounts, devices and payments"></div>
+          <div id="graph-empty" class="graph-empty">
+            <svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M20 55L50 25 80 50 100 20M50 25L60 65"/></g><g fill="currentColor"><circle cx="20" cy="55" r="5"/><circle cx="50" cy="25" r="6"/><circle cx="80" cy="50" r="5"/><circle cx="100" cy="20" r="4"/><circle cx="60" cy="65" r="4"/></g></svg>
+            <p>Pick a case to see how its accounts are connected.</p>
+          </div>
+          <div class="legend" aria-label="Legend">
+            <span><i class="dot c-normal"></i>Normal</span>
+            <span><i class="dot c-watch"></i>Watch</span>
+            <span><i class="dot c-review"></i>Under review</span>
+            <span><i class="dot c-lien"></i>Simulated lien</span>
+            <span><i class="shape dia"></i>Device</span>
+            <span><i class="shape hex"></i>IP address</span>
+            <span><i class="ring"></i>In the open case</span>
+          </div>
+          <div class="zoom">
+            <button id="zin" class="btn icon" aria-label="Zoom in">+</button>
+            <button id="zout" class="btn icon" aria-label="Zoom out">&minus;</button>
+            <button id="zfit" class="btn icon" aria-label="Fit to screen" title="Fit to screen">&#9635;</button>
+            <button id="zshot" class="btn icon" aria-label="Save picture of this network" title="Save picture">&#8681;</button>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div id="view-map" class="view" hidden>
+          <div id="map2" class="map2">
+            <svg id="india" viewBox="0 0 740 790" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of India showing where flagged payments start and end"></svg>
+            <div class="map-top">
+              <div class="seg" role="group" aria-label="What the map shows">
+                <button class="segb on" id="map-follow" title="The map follows the case, payment or account you open">Follow selection</button>
+                <button class="segb" id="map-everything" title="Always show every flagged payment">Everything</button>
+              </div>
+              <span class="scope-chip" id="map-scope">Showing every flagged payment</span>
+            </div>
+            <aside class="map-card" id="map-card" aria-label="Routes and hotspots"></aside>
+            <div class="map-legend" aria-label="Legend">
+              <span><i class="bub"></i>Size: flagged payments</span>
+              <span><i class="rt red"></i>Route with a blocked payment</span>
+              <span><i class="rt amber"></i>Route, warned only</span>
+            </div>
+            <div id="map-tip" class="map-tip" hidden></div>
+          </div>
+        </div>
+
+        <!-- Payments -->
+        <div id="view-pay" class="view" hidden>
+          <div class="table-bar">
+            <label>Show
+              <select id="filter">
+                <option value="flagged" selected>Flagged (warned and blocked)</option>
+                <option value="">All payments</option>
+                <option value="block">Blocked</option>
+                <option value="warn">Warned</option>
+                <option value="approve">Approved</option>
+              </select>
+            </label>
+            <span class="hint">Latest 80, newest first</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Payment</th><th>From to</th><th class="num">Amount</th><th>City</th><th>Risk</th><th>Decision</th><th>Reason</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Accounts -->
+        <div id="view-acc" class="view" hidden>
+          <div class="table-bar acc-bar">
+            <input id="acc-q" class="grow" placeholder="Search by name or UPI ID" aria-label="Search accounts" autocomplete="off">
+            <select id="acc-status" aria-label="Hold status">
+              <option value="">Any hold status</option><option value="watch">Watch</option>
+              <option value="flagged_for_review">Under review</option><option value="lien_simulated">Simulated lien</option>
+            </select>
+            <select id="acc-sort" aria-label="Sort accounts">
+              <option value="risk">Highest risk first</option><option value="volume">Largest volume</option>
+              <option value="recent">Most recent</option><option value="name">Name A to Z</option><option value="age">Newest accounts</option>
+            </select>
+            <label class="closed"><input type="checkbox" id="acc-flagged"> Flagged only</label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account</th><th>City</th><th>KYC</th><th class="num">Age</th><th class="num">Payments</th><th class="num">Flagged</th><th>Risk</th><th>Hold</th></tr></thead>
+              <tbody id="acc-body"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button class="btn small" id="acc-prev">Previous</button>
+            <span id="acc-range" class="hint"></span>
+            <button class="btn small" id="acc-next">Next</button>
+          </div>
+        </div>
+
+        <!-- Activity -->
+        <div id="view-act" class="view" hidden>
+          <div class="table-bar">
+            <div class="seg" role="group" aria-label="Time grouping">
+              <button class="segb on" id="act-hour">Per hour</button>
+              <button class="segb" id="act-day">Per day</button>
+            </div>
+            <span class="hint" id="act-read">Hover a bar for its numbers.</span>
+          </div>
+          <div class="act-body" id="act-body"></div>
+        </div>
+
+        <!-- Audit -->
+        <div id="view-audit" class="view" hidden>
+          <div class="table-bar"><span class="hint">Every change an analyst made to a case or an account, newest first.</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>When</th><th>Case</th><th>Action</th><th>Detail</th></tr></thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Details">
+        <div class="panel-head"><h2 id="detail-title">Details</h2></div>
+        <div id="detail" class="detail"><p class="muted">Open a case, a payment or an account to see why it was flagged.</p></div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="help" class="help">
+    <form method="dialog" class="help-head"><h2>How MuleShield decides</h2><button class="btn icon ghost dark" aria-label="Close">&times;</button></form>
+    <div class="help-body">
+      <ol class="steps">
+        <li><b>Collect.</b> Every payment arrives with who paid whom, how much, from which device, IP address and city.</li>
+        <li><b>Score.</b> Each payment is placed in a network with its neighbours. Detectors look for mule shapes and give a risk score from 0 to 100, each with reasons.</li>
+        <li><b>Act.</b> 0 to 40 is approved. 41 to 75 is warned and held for a 15-minute cooling-off. 76 to 100 is blocked and the accounts get a simulated lien.</li>
+        <li><b>Review.</b> Flagged payments that share accounts are grouped into one case. An analyst can investigate, close it, or mark it as not fraud, which releases the holds.</li>
+      </ol>
+      <h3>What each detector looks for</h3>
+      <div id="help-rules" class="rules"><p class="hint">Loading the live rules...</p></div>
+      <h3>Shortcuts</h3>
+      <dl class="keys">
+        <dt><kbd>/</kbd></dt><dd>Search for an account</dd>
+        <dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Network, Map, Payments, Accounts, Activity, Audit log</dd>
+        <dt><kbd>?</kbd></dt><dd>Open this help</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close this help</dd>
+      </dl>
+      <p class="hint">All data is synthetic and every block, hold and lien is simulated. Nothing is sent to a bank.</p>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="vendor/cytoscape.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

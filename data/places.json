@@ -1,0 +1,218 @@
+[
+ {
+  "city": "Mumbai",
+  "state": "Maharashtra",
+  "lat": 19.076,
+  "lon": 72.878
+ },
+ {
+  "city": "Delhi",
+  "state": "Delhi",
+  "lat": 28.614,
+  "lon": 77.209
+ },
+ {
+  "city": "Bengaluru",
+  "state": "Karnataka",
+  "lat": 12.972,
+  "lon": 77.595
+ },
+ {
+  "city": "Hyderabad",
+  "state": "Telangana",
+  "lat": 17.385,
+  "lon": 78.487
+ },
+ {
+  "city": "Chennai",
+  "state": "Tamil Nadu",
+  "lat": 13.083,
+  "lon": 80.271
+ },
+ {
+  "city": "Kolkata",
+  "state": "West Bengal",
+  "lat": 22.573,
+  "lon": 88.364
+ },
+ {
+  "city": "Pune",
+  "state": "Maharashtra",
+  "lat": 18.52,
+  "lon": 73.857
+ },
+ {
+  "city": "Ahmedabad",
+  "state": "Gujarat",
+  "lat": 23.023,
+  "lon": 72.572
+ },
+ {
+  "city": "Jaipur",
+  "state": "Rajasthan",
+  "lat": 26.912,
+  "lon": 75.787
+ },
+ {
+  "city": "Lucknow",
+  "state": "Uttar Pradesh",
+  "lat": 26.847,
+  "lon": 80.947
+ },
+ {
+  "city": "Surat",
+  "state": "Gujarat",
+  "lat": 21.17,
+  "lon": 72.831
+ },
+ {
+  "city": "Kanpur",
+  "state": "Uttar Pradesh",
+  "lat": 26.449,
+  "lon": 80.332
+ },
+ {
+  "city": "Nagpur",
+  "state": "Maharashtra",
+  "lat": 21.146,
+  "lon": 79.088
+ },
+ {
+  "city": "Indore",
+  "state": "Madhya Pradesh",
+  "lat": 22.72,
+  "lon": 75.858
+ },
+ {
+  "city": "Bhopal",
+  "state": "Madhya Pradesh",
+  "lat": 23.259,
+  "lon": 77.413
+ },
+ {
+  "city": "Patna",
+  "state": "Bihar",
+  "lat": 25.594,
+  "lon": 85.138
+ },
+ {
+  "city": "Vadodara",
+  "state": "Gujarat",
+  "lat": 22.307,
+  "lon": 73.181
+ },
+ {
+  "city": "Visakhapatnam",
+  "state": "Andhra Pradesh",
+  "lat": 17.687,
+  "lon": 83.218
+ },
+ {
+  "city": "Kochi",
+  "state": "Kerala",
+  "lat": 9.931,
+  "lon": 76.267
+ },
+ {
+  "city": "Thiruvananthapuram",
+  "state": "Kerala",
+  "lat": 8.524,
+  "lon": 76.937
+ },
+ {
+  "city": "Coimbatore",
+  "state": "Tamil Nadu",
+  "lat": 11.017,
+  "lon": 76.956
+ },
+ {
+  "city": "Chandigarh",
+  "state": "Chandigarh",
+  "lat": 30.733,
+  "lon": 76.779
+ },
+ {
+  "city": "Guwahati",
+  "state": "Assam",
+  "lat": 26.144,
+  "lon": 91.736
+ },
+ {
+  "city": "Bhubaneswar",
+  "state": "Odisha",
+  "lat": 20.296,
+  "lon": 85.825
+ },
+ {
+  "city": "Ranchi",
+  "state": "Jharkhand",
+  "lat": 23.344,
+  "lon": 85.31
+ },
+ {
+  "city": "Raipur",
+  "state": "Chhattisgarh",
+  "lat": 21.251,
+  "lon": 81.63
+ },
+ {
+  "city": "Dehradun",
+  "state": "Uttarakhand",
+  "lat": 30.316,
+  "lon": 78.032
+ },
+ {
+  "city": "Amritsar",
+  "state": "Punjab",
+  "lat": 31.634,
+  "lon": 74.872
+ },
+ {
+  "city": "Ludhiana",
+  "state": "Punjab",
+  "lat": 30.901,
+  "lon": 75.857
+ },
+ {
+  "city": "Mysuru",
+  "state": "Karnataka",
+  "lat": 12.296,
+  "lon": 76.639
+ },
+ {
+  "city": "Jodhpur",
+  "state": "Rajasthan",
+  "lat": 26.239,
+  "lon": 73.024
+ },
+ {
+  "city": "Varanasi",
+  "state": "Uttar Pradesh",
+  "lat": 25.318,
+  "lon": 82.974
+ },
+ {
+  "city": "Gurugram",
+  "state": "Haryana",
+  "lat": 28.459,
+  "lon": 77.027
+ },
+ {
+  "city": "Noida",
+  "state": "Uttar Pradesh",
+  "lat": 28.535,
+  "lon": 77.391
+ },
+ {
+  "city": "Panaji",
+  "state": "Goa",
+  "lat": 15.491,
+  "lon": 73.828
+ },
+ {
+  "city": "Srinagar",
+  "state": "Jammu and Kashmir",
+  "lat": 34.084,
+  "lon": 74.797
+ }
+]
